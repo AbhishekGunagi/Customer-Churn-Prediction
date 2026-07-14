@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Churn Ops — Customer Retention Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#0B1622;
+    --panel:#111F30;
+    --panel-2:#0F1B2A;
+    --line:#1E3049;
+    --text:#E7EDF5;
+    --muted:#7F93AC;
+    --teal:#2DD9C4;
+    --amber:#F5A623;
+    --red:#F0546B;
+    --grid:#16283C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #12283a 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    padding:36px 44px 60px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--teal);
+    text-transform:uppercase;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px; height:6px; border-radius:50%;
+    background:var(--teal);
+    box-shadow:0 0 8px var(--teal);
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:34px;
+    letter-spacing:-0.01em;
+    margin-top:8px;
+  }
+  .subtitle{color:var(--muted); font-size:14px; margin-top:6px; max-width:640px; line-height:1.5;}
+
+  .kpi-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-top:28px;
+  }
+  .kpi{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi .label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-family:'IBM Plex Mono',monospace;}
+  .kpi .value{font-family:'Space Grotesk'; font-size:30px; font-weight:700; margin-top:6px;}
+  .kpi .value span{font-size:15px; color:var(--muted); font-weight:500;}
+  .kpi.risk .value{color:var(--red);}
+  .kpi::after{
+    content:""; position:absolute; right:-10px; bottom:-10px; width:70px; height:70px;
+    border-radius:50%; background:radial-gradient(circle, rgba(45,217,196,.10), transparent 70%);
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap:16px;
+    margin-top:16px;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk'; font-size:15px; font-weight:600;
+    display:flex; justify-content:space-between; align-items:baseline;
+  }
+  .panel h2 .tag{font-family:'IBM Plex Mono'; font-size:10px; color:var(--muted); font-weight:400;}
+  .bar-list{margin-top:18px; display:flex; flex-direction:column; gap:14px;}
+  .bar-row .top{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;}
+  .bar-row .top .name{color:var(--text);}
+  .bar-row .top .pct{font-family:'IBM Plex Mono'; color:var(--muted);}
+  .track{height:8px; background:var(--grid); border-radius:5px; overflow:hidden;}
+  .fill{height:100%; border-radius:5px;}
+
+  .model-table{width:100%; border-collapse:collapse; margin-top:16px; font-size:12.5px;}
+  .model-table th{
+    text-align:left; font-family:'IBM Plex Mono'; font-size:10px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.06em; padding-bottom:10px; border-bottom:1px solid var(--line);
+    font-weight:500;
+  }
+  .model-table td{padding:11px 6px; border-bottom:1px solid var(--line);}
+  .model-table tr:last-child td{border-bottom:none;}
+  .model-table td.metric{font-family:'IBM Plex Mono'; color:var(--teal);}
+  .model-table td.name{font-weight:600;}
+  .best-badge{
+    display:inline-block; font-family:'IBM Plex Mono'; font-size:9px; color:var(--bg);
+    background:var(--teal); padding:2px 6px; border-radius:4px; margin-left:8px; font-weight:600;
+  }
+
+  .drivers{margin-top:16px;}
+  .driver{
+    display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .driver:last-child{border-bottom:none;}
+  .driver .rank{font-family:'IBM Plex Mono'; color:var(--muted); font-size:11px; width:16px;}
+  .driver .name{font-size:12.5px; flex:1;}
+  .driver .bar{height:6px; border-radius:4px; background:var(--teal); opacity:.85;}
+
+  .footer-note{
+    margin-top:24px; font-size:11px; color:var(--muted); font-family:'IBM Plex Mono';
+    border-top:1px solid var(--line); padding-top:14px; line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow">Retention Analytics · Live Model Snapshot</div>
+  <h1>Customer Churn — Ops Dashboard</h1>
+  <p class="subtitle">Predicting which customers are at risk of leaving, and why — built on 5,000 telecom accounts to surface the levers retention teams can actually pull.</p>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Total Customers</div>
+      <div class="value">5,000</div>
+    </div>
+    <div class="kpi risk">
+      <div class="label">Churn Rate</div>
+      <div class="value">38.1<span>%</span></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg. Monthly Charge</div>
+      <div class="value">$69.57</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg. Tenure</div>
+      <div class="value">23.2<span>mo</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Churn Rate by Segment <span class="tag">GROUPED MEAN</span></h2>
+      <div class="bar-list" id="segment-bars"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Top Churn Drivers <span class="tag">RF FEATURE IMPORTANCE</span></h2>
+      <div class="drivers" id="drivers"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <h2>Model Performance <span class="tag">HELD-OUT TEST SET · 20%</span></h2>
+    <table class="model-table">
+      <thead>
+        <tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr>
+      </thead>
+      <tbody id="model-body"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    DATA: synthetically generated telecom customer set (5,000 rows) mirroring the IBM/Kaggle Telco Customer Churn schema · MODELS: Logistic Regression, Random Forest, Gradient Boosting (scikit-learn) · Swap in the real Kaggle CSV to reproduce on live data — schema is identical.
+  </div>
+
+<script>
+const data = {
+  contract: {"Month-to-month": 51.4, "One year": 27.6, "Two year": 15.1},
+  internet: {"DSL": 36.1, "Fiber optic": 50.2, "No": 17.1},
+  payment: {"Electronic check": 41.7, "Mailed check": 36.9, "Bank transfer (automatic)": 34.8, "Credit card (automatic)": 37.3},
+  models: {
+    "Logistic Regression": {precision:0.626, recall:0.719, f1_score:0.669, roc_auc:0.802},
+    "Random Forest": {precision:0.625, recall:0.714, f1_score:0.667, roc_auc:0.798},
+    "Gradient Boosting": {precision:0.692, recall:0.567, f1_score:0.623, roc_auc:0.801}
+  },
+  drivers: [
+    ["Tenure", 100],
+    ["Total Charges", 91],
+    ["Two-Year Contract", 81],
+    ["Monthly Charges", 73],
+    ["Avg. Monthly GB Usage", 53],
+    ["One-Year Contract", 29],
+    ["Support Tickets (6mo)", 20],
+  ]
+};
+
+function colorFor(pct){
+  if(pct >= 45) return "var(--red)";
+  if(pct >= 30) return "var(--amber)";
+  return "var(--teal)";
+}
+
+function renderGroup(title, obj, container){
+  const wrap = document.createElement('div');
+  const heading = document.createElement('div');
+  heading.style.cssText = "font-family:'IBM Plex Mono'; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:14px 0 8px;";
+  heading.textContent = title;
+  container.appendChild(heading);
+
+  Object.entries(obj).sort((a,b)=>b[1]-a[1]).forEach(([name, pct])=>{
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="top"><span class="name">${name}</span><span class="pct">${pct}%</span></div>
+      <div class="track"><div class="fill" style="width:${pct*1.7}%; background:${colorFor(pct)}"></div></div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+const segContainer = document.getElementById('segment-bars');
+renderGroup('By Contract Type', data.contract, segContainer);
+renderGroup('By Internet Service', data.internet, segContainer);
+renderGroup('By Payment Method', data.payment, segContainer);
+
+const driversEl = document.getElementById('drivers');
+data.drivers.forEach(([name, pct], i)=>{
+  const row = document.createElement('div');
+  row.className = 'driver';
+  row.innerHTML = `
+    <div class="rank">${String(i+1).padStart(2,'0')}</div>
+    <div class="name">${name}</div>
+    <div class="bar" style="width:${pct}px; max-width:40%;"></div>
+  `;
+  driversEl.appendChild(row);
+});
+
+const best = Object.entries(data.models).sort((a,b)=>b[1].roc_auc-a[1].roc_auc)[0][0];
+const tbody = document.getElementById('model-body');
+Object.entries(data.models).forEach(([name, m])=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="name">${name}${name===best ? '<span class="best-badge">BEST AUC</span>' : ''}</td>
+    <td class="metric">${m.precision}</td>
+    <td class="metric">${m.recall}</td>
+    <td class="metric">${m.f1_score}</td>
+    <td class="metric">${m.roc_auc}</td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
