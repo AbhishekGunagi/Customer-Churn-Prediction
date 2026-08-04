@@ -12,8 +12,8 @@ from sklearn.metrics import (
     precision_recall_fscore_support
 )
 
-VIZ = "/home/claude/churn_project/visuals"
-df = pd.read_csv("/home/claude/churn_project/data/telco_churn.csv")
+VIZ = "./visuals"
+df = pd.read_csv("./data/telco_churn.csv")
 
 # --- Feature engineering ---
 df = df.drop(columns=["customerID"])
@@ -120,7 +120,7 @@ plt.savefig(f"{VIZ}/10_feature_importance.png", dpi=150)
 plt.close()
 
 # --- Save results summary ---
-with open("/home/claude/churn_project/model_results.json", "w") as f:
+with open("./model_results.json", "w") as f:
     json.dump(results, f, indent=2)
 
 print("\n=== FINAL COMPARISON ===")

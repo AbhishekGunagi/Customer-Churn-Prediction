@@ -4,13 +4,13 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 sns.set_theme(style="whitegrid", palette="Set2")
-df = pd.read_csv("/home/claude/churn_project/data/telco_churn.csv")
+df = pd.read_csv("./data/telco_churn.csv")
 
 print("Shape:", df.shape)
 print("\nMissing values:\n", df.isnull().sum()[df.isnull().sum() > 0])
 print("\nChurn rate:\n", df["Churn"].value_counts(normalize=True))
 
-VIZ = "/home/claude/churn_project/visuals"
+VIZ = "./visuals"
 
 # 1. Overall churn distribution
 fig, ax = plt.subplots(figsize=(5, 4))

@@ -131,7 +131,7 @@ df = pd.DataFrame({
     "Churn": churn_label,
 })
 
-out_path = "/home/claude/churn_project/data/telco_churn.csv"
+out_path = "./data/telco_churn.csv"
 df.to_csv(out_path, index=False)
 print(f"Saved {len(df)} rows to {out_path}")
 print(df["Churn"].value_counts(normalize=True))
