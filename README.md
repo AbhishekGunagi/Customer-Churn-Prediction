@@ -71,8 +71,3 @@ python scripts/03_modeling.py
 
 ## Tech stack
 Python · Pandas · NumPy · Scikit-learn · Matplotlib · Seaborn · HTML/CSS/JS (dashboard)
-
-## Suggested resume bullet
-> **Customer Churn Prediction | Python, Scikit-learn**
-> • Built and compared three classification models (Logistic Regression, Random Forest, Gradient Boosting) to predict customer churn on 5,000 telecom accounts, achieving 0.80 ROC-AUC and 0.67 F1-score.
-> • Identified key churn drivers (contract type, tenure, monthly charges) via feature importance analysis and visualized findings in an interactive dashboard for business stakeholders.
